@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟</title>
+    <style>
+        /* CSS 样式部分 */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ff6b6b; /* 番茄红 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .timer {
+            font-size: 6rem;
+            font-weight: bold;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums; /* 防止数字跳动 */
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            font-weight: bold;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #startBtn {
+            background-color: #4ecdc4; /* 绿色 */
+            color: white;
+        }
+
+        #resetBtn {
+            background-color: #ffe66d; /* 黄色 */
+            color: #333;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>专注时间</h1>
+        <div class="timer" id="timeDisplay">25:00</div>
+        <div class="buttons">
+            <button id="startBtn">开始</button>
+            <button id="resetBtn">重置</button>
+        </div>
+    </div>
+
+    <!-- 提示音 (使用免费的开源音效) -->
+    <audio id="alarmSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+    <script>
+        // JavaScript 逻辑部分
+        let timeLeft = 25 * 60; // 25分钟转换为秒
+        let timerId = null;
+        let isRunning = false;
+
+        const timeDisplay = document.getElementById('timeDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const alarmSound = document.getElementById('alarmSound');
+
+        // 格式化时间 MM:SS
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(timeLeft);
+            document.title = `${formatTime(timeLeft)} - 番茄钟`;
+        }
+
+        // 开始/暂停 功能
+        startBtn.addEventListener('click', () => {
+            if (isRunning) {
+                // 暂停
+                clearInterval(timerId);
+                isRunning = false;
+                startBtn.textContent = '继续';
+                startBtn.style.backgroundColor = '#4ecdc4';
+            } else {
+                // 开始
+                if (timeLeft === 0) timeLeft = 25 * 60; // 如果结束了，重新开始
+                isRunning = true;
+                startBtn.textContent = '暂停';
+                startBtn.style.backgroundColor = '#ff9f43'; // 变成橙色表示运行中
+                
+                timerId = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        // 时间到
+                        clearInterval(timerId);
+                        isRunning = false;
+                        startBtn.textContent = '开始';
+                        alarmSound.play();
+                        alert('时间到！休息一下吧。');
+                    }
+                }, 1000);
+            }
+        });
+
+        // 重置功能
+        resetBtn.addEventListener('click', () => {
+            clearInterval(timerId);
+            isRunning = false;
+            timeLeft = 25 * 60;
+            startBtn.textContent = '开始';
+            startBtn.style.backgroundColor = '#4ecdc4';
+            updateDisplay();
+        });
+
+        // 初始化
+        updateDisplay();
+    </script>
+</body>
+</html>
